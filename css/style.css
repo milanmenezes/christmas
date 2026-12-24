@@ -1,26 +1,699 @@
+/* ==========================================================================
+   Midnight Gold & Aurora — Design System & Layout
+   ========================================================================== */
+
+:root {
+  /* Core palette (HSL-curated: deep midnight navy, warm champagne gold, alabaster) */
+  --bg-deep: hsl(223, 68%, 5%);
+  --bg-mid: hsl(218, 56%, 10%);
+  --bg-horizon: hsl(214, 48%, 14%);
+
+  --surface-glass-top: hsla(218, 52%, 14%, 0.62);
+  --surface-glass-bottom: hsla(223, 60%, 8%, 0.78);
+  --surface-envelope-front: hsl(220, 50%, 13%);
+  --surface-envelope-flap: hsl(220, 48%, 16%);
+  --surface-envelope-back: hsl(222, 54%, 9%);
+
+  --gold-bright: hsl(43, 78%, 78%);
+  --gold-primary: hsl(42, 65%, 69%);
+  --gold-muted: hsl(41, 44%, 54%);
+  --gold-deep: hsl(39, 55%, 36%);
+
+  --ink-primary: hsl(42, 33%, 96%);
+  --ink-secondary: hsla(42, 24%, 90%, 0.82);
+  --ink-subtle: hsla(42, 20%, 84%, 0.56);
+
+  --border-hairline: hsla(42, 66%, 76%, 0.22);
+  --border-hairline-strong: hsla(42, 66%, 76%, 0.4);
+
+  /* Typography */
+  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-script: 'Petit Formal Script', cursive;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Motion */
+  --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-gentle: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Shadows */
+  --shadow-envelope:
+    0 28px 64px -16px hsla(224, 80%, 2%, 0.78),
+    0 10px 24px -8px hsla(224, 80%, 3%, 0.52);
+  --shadow-card:
+    0 34px 80px -20px hsla(224, 82%, 2%, 0.8),
+    0 12px 32px -12px hsla(224, 70%, 3%, 0.55),
+    inset 0 1px 0 hsla(42, 80%, 88%, 0.16);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
 body {
-  background: -webkit-gradient(linear, left top, left bottom, from(#00001C), to(#00000C));
-  background: linear-gradient(#00001C, #00000C);
-  color: white;
-  font-family: 'Petit Formal Script', cursive;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background-color: var(--bg-deep);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Subtle organic grain overlay for surface richness */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Fullscreen Canvas */
+#winter-scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+}
+
+/* Distant snowy horizon */
+.horizon {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(72px, 13vh, 145px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.horizon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.horizon-far {
+  fill: hsla(217, 54%, 11%, 0.55);
+}
+
+.horizon-near {
+  fill: hsla(222, 62%, 7%, 0.85);
+}
+
+/* ==========================================================================
+   Main Stage
+   ========================================================================== */
+
+.stage {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  min-height: 100dvh;
+  overflow-y: auto;
+  scrollbar-width: none;
+  display: grid;
+  place-items: center;
+  padding:
+    calc(clamp(1rem, 2.5vh, 1.75rem) + env(safe-area-inset-top, 0px))
+    calc(clamp(1.25rem, 4vw, 2.5rem) + env(safe-area-inset-right, 0px))
+    calc(clamp(1rem, 2.5vh, 1.75rem) + env(safe-area-inset-bottom, 0px))
+    calc(clamp(1.25rem, 4vw, 2.5rem) + env(safe-area-inset-left, 0px));
+}
+
+.stage::-webkit-scrollbar {
+  display: none;
+}
+
+/* ==========================================================================
+   Audio Toggle Control
+   ========================================================================== */
+
+.audio-toggle {
+  position: fixed;
+  top: calc(clamp(1rem, 3vw, 1.75rem) + env(safe-area-inset-top, 0px));
+  right: calc(clamp(1rem, 3vw, 1.75rem) + env(safe-area-inset-right, 0px));
+  z-index: 10;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--border-hairline);
+  background: hsla(220, 52%, 12%, 0.52);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--gold-bright);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    opacity 0.6s var(--ease-luxury),
+    transform 0.6s var(--ease-luxury),
+    background-color 0.25s var(--ease-gentle),
+    border-color 0.25s var(--ease-gentle);
+}
+
+.audio-toggle.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.audio-toggle:hover {
+  background: hsla(220, 50%, 18%, 0.72);
+  border-color: var(--border-hairline-strong);
+}
+
+.audio-toggle:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 3px;
+}
+
+.audio-toggle .icon-sound-off {
+  display: none;
+}
+
+.audio-toggle.is-muted .icon-sound-on {
+  display: none;
+}
+
+.audio-toggle.is-muted .icon-sound-off {
+  display: block;
+  opacity: 0.72;
+}
+
+/* ==========================================================================
+   Stage 1: Wax-Sealed Envelope
+   ========================================================================== */
+
+.envelope-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition:
+    opacity 0.7s var(--ease-luxury),
+    transform 0.9s var(--ease-luxury);
+}
+
+.envelope-stage.is-leaving {
+  opacity: 0;
+  transform: translateY(28px) scale(0.95);
+  pointer-events: none;
+}
+
+.envelope-trigger {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(1.5rem, 3.5vh, 2.25rem);
+  padding: 0.5rem;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.envelope-trigger:focus-visible .envelope {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 8px;
+}
+
+.envelope {
+  position: relative;
+  width: min(360px, 84vw);
+  aspect-ratio: 1.48 / 1;
+  perspective: 1100px;
+  border-radius: 10px;
+  box-shadow: var(--shadow-envelope);
+  transition: transform 0.55s var(--ease-luxury), box-shadow 0.55s var(--ease-luxury);
+}
+
+.envelope-trigger:hover .envelope {
+  transform: translateY(-6px);
+  box-shadow:
+    0 34px 72px -14px hsla(224, 80%, 2%, 0.84),
+    0 14px 32px -10px hsla(42, 60%, 30%, 0.16);
+}
+
+/* Envelope inner backing */
+.envelope-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: linear-gradient(160deg, hsl(220, 46%, 11%), var(--surface-envelope-back));
+  border: 1px solid var(--border-hairline);
+}
+
+/* Peeking inner holiday letter */
+.envelope-letter {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  bottom: 10%;
+  height: 78%;
+  border-radius: 6px;
+  background: linear-gradient(180deg, hsl(42, 34%, 94%), hsl(40, 26%, 86%));
+  box-shadow: 0 4px 18px hsla(224, 60%, 4%, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 1.35rem;
+  gap: 0.6rem;
+  transform: translateY(0);
+  transition: transform 0.75s var(--ease-luxury);
+  z-index: 1;
+}
+
+.letter-star {
+  color: hsl(39, 58%, 42%);
+  display: flex;
+}
+
+.letter-line {
+  width: 54%;
+  height: 2px;
+  border-radius: 2px;
+  background: hsla(39, 40%, 42%, 0.25);
+}
+
+.letter-line.short {
+  width: 34%;
+}
+
+.envelope-trigger:hover .envelope-letter {
+  transform: translateY(-10px);
+}
+
+/* Envelope front pocket (symmetrical diagonal folds + bottom) */
+.envelope-pocket {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  z-index: 2;
+  overflow: hidden;
+  border: 1px solid var(--border-hairline);
+  background-color: hsl(220, 49%, 13%);
+  background-image:
+    linear-gradient(
+      146deg,
+      transparent 49.5%,
+      hsla(42, 66%, 76%, 0.2) 49.8%,
+      transparent 50.3%
+    ),
+    linear-gradient(
+      214deg,
+      transparent 49.5%,
+      hsla(42, 66%, 76%, 0.2) 49.8%,
+      transparent 50.3%
+    ),
+    linear-gradient(180deg, hsl(220, 48%, 14%), hsl(222, 52%, 11%));
+  clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+}
+
+/* Subtle metallic inner sheen on the front pocket */
+.envelope-pocket::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 100%, hsla(42, 65%, 70%, 0.08), transparent 64%);
+  pointer-events: none;
+}
+
+/* Top triangular flap */
+.envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 58%;
+  z-index: 3;
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  transition: transform 0.72s var(--ease-luxury);
+  filter: drop-shadow(0 6px 12px hsla(224, 80%, 2%, 0.42));
+}
+
+.envelope-flap::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+  background: linear-gradient(175deg, hsl(219, 46%, 18%), hsl(221, 50%, 13%));
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+/* Delicate gold foil edge line on flap */
+.envelope-flap::after {
+  content: '';
+  position: absolute;
+  inset: 1px 1px 0 1px;
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+  background: linear-gradient(180deg, hsla(42, 70%, 78%, 0.16), hsla(42, 70%, 78%, 0.02));
+  clip-path: polygon(0 0, 100% 0, 50% 98%, 49.4% 98%, 0 1.5%);
+  pointer-events: none;
+}
+
+/* Embossed gold wax seal */
+.wax-seal {
+  position: absolute;
+  top: 56%;
+  left: 50%;
+  width: 64px;
+  height: 64px;
+  margin-left: -32px;
+  margin-top: -32px;
+  border-radius: 50%;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  color: hsl(42, 72%, 86%);
+  background:
+    radial-gradient(circle at 32% 28%, hsl(44, 78%, 76%) 0%, hsl(41, 62%, 56%) 46%, hsl(37, 56%, 38%) 100%);
+  box-shadow:
+    0 8px 22px hsla(224, 80%, 2%, 0.6),
+    inset 0 2px 3px hsla(45, 90%, 92%, 0.55),
+    inset 0 -3px 6px hsla(35, 65%, 22%, 0.55);
+  transition:
+    transform 0.45s var(--ease-luxury),
+    opacity 0.4s var(--ease-gentle),
+    box-shadow 0.45s var(--ease-luxury);
+}
+
+.wax-seal::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  border: 1px solid hsla(44, 82%, 88%, 0.45);
+  pointer-events: none;
+}
+
+.envelope-trigger:hover .wax-seal {
+  transform: scale(1.06);
+  box-shadow:
+    0 10px 28px hsla(42, 70%, 50%, 0.28),
+    0 8px 20px hsla(224, 80%, 2%, 0.65),
+    inset 0 2px 3px hsla(45, 90%, 92%, 0.65),
+    inset 0 -3px 6px hsla(35, 65%, 22%, 0.55);
+}
+
+/* Envelope opening animation states */
+.envelope-stage.is-opening .wax-seal {
+  transform: scale(1.22);
+  opacity: 0;
+}
+
+.envelope-stage.is-opening .envelope-flap {
+  transform: rotateX(-178deg);
+  z-index: 0;
+}
+
+.envelope-stage.is-opening .envelope-letter {
+  transform: translateY(-48%);
+}
+
+/* Envelope text metadata */
+.envelope-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  text-align: center;
+}
+
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--gold-primary);
+}
+
+.envelope-recipient {
+  font-family: var(--font-serif);
+  font-size: clamp(1.75rem, 4.5vw, 2.35rem);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--ink-primary);
+  line-height: 1.15;
+}
+
+.tap-hint {
+  margin-top: 0.35rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-subtle);
+  transition: color 0.3s var(--ease-gentle);
+}
+
+.envelope-trigger:hover .tap-hint {
+  color: var(--gold-bright);
+}
+
+/* ==========================================================================
+   Stage 2: Frosted Midnight-Gold Holiday Card
+   ========================================================================== */
+
+.card-stage {
+  width: 100%;
+  max-width: 640px;
+  opacity: 0;
+  transform: translateY(28px) scale(0.96);
+  transition:
+    opacity 0.95s var(--ease-luxury),
+    transform 1.05s var(--ease-luxury);
+}
+
+.card-stage.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.card {
+  position: relative;
+  width: 100%;
+  padding: clamp(2rem, 4.5vw, 3.25rem) clamp(1.75rem, 6vw, 3.75rem);
+  border-radius: 20px;
+  background: linear-gradient(155deg, var(--surface-glass-top), var(--surface-glass-bottom));
+  backdrop-filter: blur(22px) saturate(135%);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-card);
+  text-align: center;
   overflow: hidden;
 }
 
-.content {
-  width: 100%;
-  overflow: hidden;
-}
-.content .title {
+/* Subtle inner warm starlight reflection at top edge */
+.card::before {
+  content: '';
   position: absolute;
-  text-align: center;
-  top: 50%;
-  left: 50%;
-  -webkit-transform: translate3d(-50%, -50%, 0);
-          transform: translate3d(-50%, -50%, 0);
-  z-index: 0;
-  font-size: 1.5em;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, hsla(43, 80%, 84%, 0.55), transparent);
+  pointer-events: none;
 }
-.content .title svg {
-  display: block;
-  max-width: 100%;
+
+/* Subtle ambient glow inside card */
+.card::after {
+  content: '';
+  position: absolute;
+  top: -35%;
+  left: 50%;
+  width: 70%;
+  height: 60%;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, hsla(42, 72%, 68%, 0.08), transparent 72%);
+  pointer-events: none;
+}
+
+.card-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  color: var(--gold-primary);
+  margin-bottom: clamp(1.25rem, 3vw, 1.85rem);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.8s var(--ease-luxury) 0.15s, transform 0.8s var(--ease-luxury) 0.15s;
+}
+
+.ornament-rule {
+  width: clamp(32px, 8vw, 64px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, hsla(42, 66%, 72%, 0.55), transparent);
+}
+
+.card-header {
+  margin-bottom: clamp(1.35rem, 3.2vw, 2rem);
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.85s var(--ease-luxury) 0.25s, transform 0.85s var(--ease-luxury) 0.25s;
+}
+
+.card-eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold-muted);
+  margin-bottom: 0.85rem;
+}
+
+.card-heading {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: 0.015em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.heading-greeting {
+  font-size: clamp(2.35rem, 6.4vw, 3.65rem);
+  color: var(--ink-primary);
+  text-shadow: 0 2px 24px hsla(224, 80%, 2%, 0.45);
+}
+
+.heading-name {
+  font-size: clamp(2rem, 5.4vw, 3.1rem);
+  font-style: italic;
+  color: var(--gold-bright);
+  text-shadow: 0 2px 24px hsla(42, 65%, 45%, 0.2);
+}
+
+.heading-name:empty {
+  display: none;
+}
+
+.card-message {
+  font-family: var(--font-serif);
+  font-size: clamp(1.18rem, 2.7vw, 1.42rem);
+  font-weight: 400;
+  line-height: 1.72;
+  letter-spacing: 0.01em;
+  color: var(--ink-secondary);
+  max-width: 44ch;
+  margin: 0 auto;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.9s var(--ease-luxury) 0.4s, transform 0.9s var(--ease-luxury) 0.4s;
+}
+
+.card-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: clamp(1.65rem, 3.8vw, 2.35rem) auto clamp(1.35rem, 3vw, 1.85rem);
+  opacity: 0;
+  transition: opacity 0.85s var(--ease-luxury) 0.55s;
+}
+
+.divider-line {
+  width: clamp(36px, 9vw, 72px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, hsla(42, 66%, 72%, 0.4), transparent);
+}
+
+.divider-diamond {
+  width: 5px;
+  height: 5px;
+  background: var(--gold-primary);
+  transform: rotate(45deg);
+  opacity: 0.85;
+}
+
+.card-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.9s var(--ease-luxury) 0.65s, transform 0.9s var(--ease-luxury) 0.65s;
+}
+
+.from-label {
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--ink-subtle);
+}
+
+.from-name {
+  font-family: var(--font-script);
+  font-size: clamp(1.55rem, 4vw, 2.15rem);
+  color: var(--gold-bright);
+  line-height: 1.35;
+}
+
+/* Staggered reveal when card becomes visible */
+.card-stage.is-visible .card-ornament,
+.card-stage.is-visible .card-header,
+.card-stage.is-visible .card-message,
+.card-stage.is-visible .card-divider,
+.card-stage.is-visible .card-footer {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   Responsive & Reduced Motion
+   ========================================================================== */
+
+@media (max-height: 640px) {
+  .card {
+    padding: 1.65rem 1.5rem;
+  }
+
+  .card-ornament {
+    margin-bottom: 0.9rem;
+  }
+
+  .card-divider {
+    margin: 1.1rem auto 0.9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
